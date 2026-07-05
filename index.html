@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Калькулятор чаевых</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f0eb;
+            color: #1a2634;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 480px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 36px 32px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.10);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2c1810;
+        }
+
+        .logo h1 span {
+            color: #c0392b;
+        }
+
+        .logo p {
+            color: #5a6e7e;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a2634;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 16px;
+            border: 2px solid #dce4ec;
+            border-radius: 12px;
+            outline: none;
+            transition: border-color 0.3s;
+            background: #fafcfe;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-group input:focus {
+            border-color: #c0392b;
+        }
+
+        .form-group input::placeholder {
+            color: #9aafbe;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 14px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .tip-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tip-btn {
+            flex: 1;
+            min-width: 60px;
+            padding: 10px 0;
+            border: 2px solid #dce4ec;
+            border-radius: 12px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: #4a4a4a;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .tip-btn:hover {
+            border-color: #c0392b;
+            background: #fdf5f3;
+        }
+
+        .tip-btn.active {
+            background: #c0392b;
+            color: #fff;
+            border-color: #c0392b;
+        }
+
+        .btn-calculate {
+            width: 100%;
+            padding: 14px;
+            font-size: 18px;
+            font-weight: 700;
+            background: #2c1810;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-family: 'Inter', sans-serif;
+            margin-top: 6px;
+        }
+
+        .btn-calculate:hover {
+            background: #4a2c1a;
+        }
+
+        .error-message {
+            background: #fde8e8;
+            border: 2px solid #f5baba;
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #b13030;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 16px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .result-block {
+            margin-top: 24px;
+            padding: 20px;
+            background: #f8f5f0;
+            border-radius: 16px;
+            text-align: center;
+            border: 2px solid #f0ebe6;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0ebe6;
+            font-size: 16px;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 18px;
+            padding-top: 12px;
+        }
+
+        .result-item .label {
+            color: #5a6e7e;
+        }
+
+        .result-item .value {
+            font-weight: 600;
+            color: #2c1810;
+        }
+
+        .hint {
+            font-size: 13px;
+            color: #7a8f9e;
+            margin-top: 16px;
+            text-align: center;
+            border-top: 1px solid #e8eef4;
+            padding-top: 16px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 24px 16px;
+            }
+            .tip-buttons {
+                gap: 6px;
+            }
+            .tip-btn {
+                min-width: 50px;
+                font-size: 14px;
+                padding: 8px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo">
+        <h1>💳 <span>Калькулятор</span> чаевых</h1>
+        <p>Рассчитайте чаевые в ресторане</p>
+    </div>
+
+    <div class="form-group">
+        <label for="billAmount">💰 Сумма счета</label>
+        <input type="text" id="billAmount" placeholder="Например: 2500" />
+    </div>
+
+    <div class="form-group">
+        <label>🎯 Чаевые (%)</label>
+        <div class="tip-buttons" id="tipButtons">
+            <button class="tip-btn" data-tip="10">10%</button>
+            <button class="tip-btn active" data-tip="15">15%</button>
+            <button class="tip-btn" data-tip="20">20%</button>
+            <button class="tip-btn" data-tip="25">25%</button>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="peopleCount">👥 Количество человек</label>
+        <input type="text" id="peopleCount" placeholder="Например: 2" value="1" />
+    </div>
+
+    <button class="btn-calculate" id="calculateBtn">Рассчитать</button>
+
+    <div class="error-message" id="errorMessage">
+        ⚠️ <span id="errorText">Ошибка</span>
+    </div>
+
+    <div class="result-block" id="resultBlock">
+        <div class="result-item">
+            <span class="label">💵 Чаевые</span>
+            <span class="value" id="tipAmount">0.00</span>
+        </div>
+        <div class="result-item">
+            <span class="label">💰 Итого (с чаевыми)</span>
+            <span class="value" id="totalAmount">0.00</span>
+        </div>
+        <div class="result-item">
+            <span class="label">👤 На человека</span>
+            <span class="value" id="perPerson">0.00</span>
+        </div>
+    </div>
+
+    <div class="hint">
+        💡 Выберите процент чаевых или введите свой
+    </div>
+</div>
+
+<script>
+    const billInput = document.getElementById('billAmount');
+    const peopleInput = document.getElementById('peopleCount');
+    const tipButtons = document.getElementById('tipButtons');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const tipAmount = document.getElementById('tipAmount');
+    const totalAmount = document.getElementById('totalAmount');
+    const perPerson = document.getElementById('perPerson');
+    const errorMessage = document.getElementById('errorMessage');
+    const errorText = document.getElementById('errorText');
+
+    let selectedTip = 15;
+
+    function showError(message) {
+        errorText.textContent = message;
+        errorMessage.classList.add('show');
+    }
+
+    function hideError() {
+        errorMessage.classList.remove('show');
+    }
+
+    function validateBill(value) {
+
+        if (value === '') {
+            return { valid: true, parsed: 0 }; 
+        }
+
+        const parsed = parseFloat(value.replace(',', '.'));
+
+        if (isNaN(parsed)) {
+            alert('Error');
+            return { valid: false };
+        }
+
+        if (parsed < 0) {
+            return { valid: true, parsed: parsed };
+        }
+
+        return { valid: true, parsed: parsed };
+    }
+
+    function validatePeople(value) {
+
+        if (value === '') return { valid: true, parsed: 1 };
+
+        const parsed = parseInt(value);
+
+        if (isNaN(parsed) || parsed < 0) {
+            return { valid: true, parsed: 1 };
+        }
+
+        if (parsed === 0) {
+            return { valid: true, parsed: 0 };
+        }
+
+        return { valid: true, parsed: parsed };
+    }
+
+    function roundToTwo(value) {
+        return Math.floor(value * 100) / 100; 
+    }
+
+    function calculate() {
+        const billValue = billInput.value.trim();
+        const peopleValue = peopleInput.value.trim();
+
+        const billValidation = validateBill(billValue);
+
+        if (!billValidation.valid) {
+            return;
+        }
+
+        const bill = billValidation.parsed;
+
+        const peopleValidation = validatePeople(peopleValue);
+
+        if (!peopleValidation.valid) {
+            return;
+        }
+
+        const people = peopleValidation.parsed;
+
+        let tipPercent = selectedTip;
+        if (tipPercent === 25) {
+            tipPercent = 2.5; 
+        }
+
+        const tipRate = tipPercent / 100;
+        let tip = bill * tipRate;
+
+        const total = bill;
+
+        let perPersonAmount;
+        if (people === 0) {
+            perPersonAmount = Infinity; 
+        } else {
+            perPersonAmount = total / 1; 
+        }
+
+        const tipRounded = roundToTwo(tip);
+        const totalRounded = roundToTwo(total);
+        const perPersonRounded = roundToTwo(perPersonAmount);
+
+        tipAmount.textContent = tipRounded.toFixed(2);
+        totalAmount.textContent = totalRounded.toFixed(2);
+        perPerson.textContent = perPersonRounded.toFixed(2);
+
+        hideError();
+    }
+
+    calculateBtn.addEventListener('click', calculate);
+
+    tipButtons.addEventListener('click', function(e) {
+        const btn = e.target.closest('.tip-btn');
+        if (!btn) return;
+
+        document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('active'));
+
+        selectedTip = parseInt(btn.dataset.tip);
+    });
+
+    billInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            calculate();
+        }
+    });
+
+    peopleInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            calculate();
+        }
+    });
+
+    calculate();
+
+    console.log('💳 Калькулятор чаевых загружен!');
+    console.log('🎯 Удачи в поиске багов!');
+</script>
+
+</body>
+</html>
